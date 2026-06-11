@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FaceID Colegio - Inicio de Sesión</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+  <script defer src="script.js"></script>
+</head>
+<body>
+
+  <!-- PANTALLA DE LOGIN -->
+  <div id="loginScreen" class="screen active">
+    <div class="login-container">
+      <div class="school-header">
+        <div class="school-crest">
+          <svg viewBox="0 0 100 100" width="80" height="80">
+            <defs>
+              <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f0d060"/>
+                <stop offset="100%" stop-color="#c9a84c"/>
+              </linearGradient>
+            </defs>
+            <polygon points="50,5 95,25 95,75 50,95 5,75 5,25" fill="url(#goldGrad)" stroke="#8a6e30" stroke-width="2"/>
+            <text x="50" y="55" text-anchor="middle" font-size="28" font-weight="bold" fill="#1a3a5c" font-family="serif">S</text>
+            <text x="50" y="72" text-anchor="middle" font-size="10" fill="#1a3a5c" font-family="serif">COLEGIO</text>
+          </svg>
+        </div>
+        <h1>Colegio San Gabriel</h1>
+        <p class="subtitle">Sistema de Identificación Facial</p>
+      </div>
+
+      <div class="camera-wrapper">
+        <div class="camera-frame">
+          <video id="video" autoplay muted playsinline></video>
+          <canvas id="overlay"></canvas>
+          <div id="faceStatus" class="face-status">Cargando cámara...</div>
+        </div>
+      </div>
+
+      <div id="authSection" class="auth-section">
+        <div id="registerForm" class="auth-form">
+          <label for="userName">Nombre completo</label>
+          <input type="text" id="userName" placeholder="Ej: Juan Pérez" autocomplete="off">
+
+          <label for="userRole">Rol</label>
+          <select id="userRole">
+            <option value="ALUMNO">ALUMNO</option>
+            <option value="DOCENTE">DOCENTE</option>
+            <option value="DIRECTIVO">DIRECTIVO</option>
+            <option value="JEFE DE AREA">JEFE DE AREA</option>
+            <option value="AUXILIAR">AUXILIAR</option>
+          </select>
+
+          <div class="btn-group">
+            <button id="btnRegister" class="btn btn-primary" disabled>
+              <span class="icon">📸</span> Registrar Rostro
+            </button>
+            <button id="btnLogin" class="btn btn-secondary" disabled>
+              <span class="icon">🔐</span> Iniciar Sesión
+            </button>
+          </div>
+        </div>
+
+        <div id="loginMessage" class="message"></div>
+
+        <div class="switch-mode">
+          <span id="switchText">¿Ya tienes cuenta? <a href="#" id="switchAuth">Inicia sesión</a></span>
+        </div>
+      </div>
+
+      <div class="loading-bar" id="loadingBar">
+        <div class="loading-progress"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANTALLA DE DASHBOARD -->
+  <div id="dashboardScreen" class="screen">
+    <div class="dashboard-container">
+      <header class="dashboard-header">
+        <div class="header-left">
+          <div class="mini-crest">
+            <svg viewBox="0 0 100 100" width="40" height="40">
+              <polygon points="50,5 95,25 95,75 50,95 5,75 5,25" fill="#c9a84c" stroke="#8a6e30" stroke-width="2"/>
+              <text x="50" y="55" text-anchor="middle" font-size="28" font-weight="bold" fill="#1a3a5c" font-family="serif">S</text>
+            </svg>
+          </div>
+          <div>
+            <h2>Colegio San Gabriel</h2>
+            <span id="dashboardRole" class="role-badge"></span>
+          </div>
+        </div>
+        <div class="header-right">
+          <span id="dashboardUser" class="dashboard-user"></span>
+          <button id="btnLogout" class="btn btn-outline" title="Cerrar sesión">🚪 Salir</button>
+        </div>
+      </header>
+
+      <nav class="dashboard-nav" id="dashboardNav">
+        <button class="nav-item active" data-section="inicio">🏠 Inicio</button>
+        <button class="nav-item" data-section="perfil">👤 Mi Perfil</button>
+        <button class="nav-item" data-section="horarios">📅 Horarios</button>
+        <button class="nav-item" data-section="notas">📊 Notas</button>
+        <button class="nav-item" data-section="asistencia">✅ Asistencia</button>
+        <button class="nav-item" data-section="admin">⚙️ Admin</button>
+      </nav>
+
+      <main class="dashboard-main">
+        <!-- SECCIÓN INICIO -->
+        <section id="section-inicio" class="dash-section active">
+          <div class="welcome-card">
+            <h3>Bienvenido, <span id="welcomeName"></span></h3>
+            <p id="welcomeMsg">Has iniciado sesión correctamente con reconocimiento facial.</p>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-card blue"><span class="stat-number">12</span><span class="stat-label">Aulas</span></div>
+            <div class="stat-card gold"><span class="stat-number">340</span><span class="stat-label">Alumnos</span></div>
+            <div class="stat-card green"><span class="stat-number">28</span><span class="stat-label">Docentes</span></div>
+            <div class="stat-card purple"><span class="stat-number">15</span><span class="stat-label">Personal</span></div>
+          </div>
+          <div class="info-card">
+            <h4>📢 Avisos importantes</h4>
+            <ul>
+              <li><strong>15/06</strong> - Reunión de padres - 18:00 hs</li>
+              <li><strong>20/06</strong> - Acto por el Día de la Bandera</li>
+              <li><strong>25/06</strong> - Entrega de boletines</li>
+              <li><strong>01/07</strong> - Inicio de vacaciones de invierno</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- SECCIÓN PERFIL -->
+        <section id="section-perfil" class="dash-section">
+          <div class="profile-card">
+            <div class="profile-avatar" id="profileAvatar">
+              <svg viewBox="0 0 100 100" width="100" height="100">
+                <circle cx="50" cy="50" r="48" fill="#e8e0d0" stroke="#c9a84c" stroke-width="2"/>
+                <circle cx="50" cy="38" r="18" fill="#1a3a5c"/>
+                <ellipse cx="50" cy="80" rx="30" ry="20" fill="#1a3a5c"/>
+              </svg>
+            </div>
+            <h3 id="profileName"></h3>
+            <span class="role-badge large" id="profileRole"></span>
+            <p class="profile-id">ID: <span id="profileId"></span></p>
+            <p class="profile-date">Registrado: <span id="profileDate"></span></p>
+          </div>
+        </section>
+
+        <!-- SECCIÓN HORARIOS -->
+        <section id="section-horarios" class="dash-section">
+          <h3>📅 Horario Semanal</h3>
+          <div class="schedule-table-wrapper">
+            <table class="schedule-table">
+              <thead>
+                <tr><th>Hora</th><th>Lunes</th><th>Martes</th><th>Miércoles</th><th>Jueves</th><th>Viernes</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>07:30 - 08:20</td><td>Matemáticas</td><td>Lengua</td><td>Historia</td><td>Inglés</td><td>Educ. Física</td></tr>
+                <tr><td>08:20 - 09:10</td><td>Ciencias</td><td>Matemáticas</td><td>Lengua</td><td>Historia</td><td>Inglés</td></tr>
+                <tr><td>09:10 - 10:00</td><td>Historia</td><td>Ciencias</td><td>Matemáticas</td><td>Lengua</td><td>Arte</td></tr>
+                <tr><td class="recess" colspan="6">🧃 RECREO</td></tr>
+                <tr><td>10:20 - 11:10</td><td>Inglés</td><td>Educ. Física</td><td>Ciencias</td><td>Matemáticas</td><td>Música</td></tr>
+                <tr><td>11:10 - 12:00</td><td>Lengua</td><td>Arte</td><td>Educ. Física</td><td>Ciencias</td><td>Matemáticas</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- SECCIÓN NOTAS -->
+        <section id="section-notas" class="dash-section">
+          <h3>📊 Boletín de Notas</h3>
+          <div class="grades-table-wrapper">
+            <table class="grades-table">
+              <thead><tr><th>Materia</th><th>1er Trim</th><th>2do Trim</th><th>3er Trim</th><th>Promedio</th></tr></thead>
+              <tbody>
+                <tr><td>Matemáticas</td><td>8</td><td>9</td><td>-</td><td>8.5</td></tr>
+                <tr><td>Lengua</td><td>7</td><td>8</td><td>-</td><td>7.5</td></tr>
+                <tr><td>Historia</td><td>9</td><td>9</td><td>-</td><td>9.0</td></tr>
+                <tr><td>Ciencias</td><td>8</td><td>7</td><td>-</td><td>7.5</td></tr>
+                <tr><td>Inglés</td><td>10</td><td>9</td><td>-</td><td>9.5</td></tr>
+                <tr class="total-row"><td><strong>Promedio General</strong></td><td>8.4</td><td>8.4</td><td>-</td><td><strong>8.4</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- SECCIÓN ASISTENCIA -->
+        <section id="section-asistencia" class="dash-section">
+          <h3>✅ Registro de Asistencia</h3>
+          <div class="attendance-summary">
+            <div class="att-stat present"><span class="att-number">92%</span><span>Asistencia</span></div>
+            <div class="att-stat absent"><span class="att-number">5%</span><span>Inasistencias</span></div>
+            <div class="att-stat late"><span class="att-number">3%</span><span>Tardanzas</span></div>
+          </div>
+          <div class="attendance-calendar">
+            <p>Junio 2026 - Asistencia registrada por FaceID</p>
+          </div>
+        </section>
+
+        <!-- SECCIÓN ADMIN -->
+        <section id="section-admin" class="dash-section">
+          <h3>⚙️ Administración del Sistema</h3>
+          <div class="admin-grid">
+            <div class="admin-card">
+              <h4>👥 Usuarios Registrados</h4>
+              <p class="admin-count" id="adminUserCount">0</p>
+              <button class="btn btn-small" id="btnListUsers">Ver usuarios</button>
+            </div>
+            <div class="admin-card">
+              <h4>🗑️ Gestión de Datos</h4>
+              <p>Eliminar todos los registros faciales</p>
+              <button class="btn btn-danger btn-small" id="btnClearData">Limpiar datos</button>
+            </div>
+            <div class="admin-card">
+              <h4>📋 Registros del Sistema</h4>
+              <p>Ver historial de ingresos</p>
+              <button class="btn btn-small" id="btnViewLogs">Ver logs</button>
+            </div>
+          </div>
+          <div id="adminOutput" class="admin-output"></div>
+        </section>
+      </main>
+
+      <footer class="dashboard-footer">
+        <p>Colegio San Gabriel © 2026 - Sistema de Identificación Facial Seguro</p>
+      </footer>
+    </div>
+  </div>
+
+</body>
+</html>
